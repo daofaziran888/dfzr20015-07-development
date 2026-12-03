@@ -1,5 +1,6 @@
 import * as plot from './plot'
 import * as inspection from './inspection'
+import * as correction_receipt from './correction_receipt'
 import * as pest from './pest'
 import * as treatment from './treatment'
 import * as fertilizer from './fertilizer'
@@ -20,6 +21,7 @@ import * as offline_cache from './offline_cache'
 const DOMAINS = {
   plot,
   inspection,
+  correction_receipt,
   pest,
   treatment,
   fertilizer,
@@ -38,8 +40,10 @@ const DOMAINS = {
   offline_cache,
 }
 
+import { resolveModuleKey } from '@/data/modules'
+
 export function domainFor(key: string) {
-  const domain = DOMAINS[key as keyof typeof DOMAINS]
+  const domain = DOMAINS[resolveModuleKey(key) as keyof typeof DOMAINS]
   if (!domain) throw new Error(`没有登记名为 ${key} 的本地领域模块`)
   return domain
 }

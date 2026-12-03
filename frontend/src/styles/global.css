@@ -253,3 +253,84 @@ h2 {
 }
 .status-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .legend-item { background: #eef2f7; border-radius: 999px; padding: 2px 10px; }
+
+/* ===== 巡检更正回执 ===== */
+.btn.secondary { background: #edf2ef; color: #192e27; border: 1px solid var(--border); }
+.review-link { font-weight: 700; color: #166534; }
+.modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.modal-head h3 { margin: 0 0 6px; font-size: 18px; }
+.modal-sub { margin: 0; color: var(--muted); font-size: 12.5px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.modal.correction-detail, .modal.report-review, .modal.correction-form, .modal.archive-form { width: min(820px, 100%); }
+.modal.correction-form, .modal.archive-form { width: min(640px, 100%); }
+.create-field select, .claim-bar select, .actor-field input {
+  width: 100%; border: 1px solid #9eafa4; border-radius: 6px; padding: 8px; font: inherit; background: #fff; color: #192e27;
+}
+.badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.badge[data-status='待归档'] { background: #fef3c7; color: #92400e; }
+.badge[data-status='已归档'] { background: #dcfce7; color: #166534; }
+.badge[data-status='已驳回'] { background: #fee2e2; color: #991b1b; }
+.mono { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; font-size: 12px; }
+.muted { color: var(--muted); font-size: 12px; }
+.old-score { color: #b42318; text-decoration: line-through; font-weight: 700; }
+.new-score { color: #166534; font-weight: 700; }
+.empty-line { color: var(--muted); font-size: 13px; padding: 8px 0; }
+
+.trace-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+.trace-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #fafbfc; }
+.trace-card.old { border-left: 4px solid #b42318; background: #fdf6f5; }
+.trace-card.new { border-left: 4px solid #166534; background: #f4faf6; }
+.trace-card h4, .detail-block h4, .timeline-block h4, .review-block h4, .confirm-result h4 { margin: 0 0 8px; font-size: 14px; }
+.trace-card dl { margin: 0; display: grid; grid-template-columns: 84px 1fr; gap: 4px 10px; font-size: 13px; }
+.trace-card dt { color: var(--muted); }
+.trace-card dd { margin: 0; overflow-wrap: anywhere; }
+.detail-block { margin-bottom: 12px; }
+.detail-block p { margin: 0; font-size: 13px; white-space: pre-wrap; }
+.detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; margin-bottom: 14px; }
+.detail-grid > div { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; background: #f7f9f7; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.detail-grid > div.wide { grid-column: 1 / -1; }
+.detail-grid span { color: var(--muted); }
+.detail-grid strong { font-size: 13px; overflow-wrap: anywhere; }
+
+.timeline-block { border-top: 1px solid var(--border); padding-top: 12px; }
+.event-timeline { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+.event-timeline li { position: relative; display: flex; gap: 10px; padding: 0 0 12px 6px; }
+.event-dot { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; background: #708c70; margin-top: 5px; box-shadow: 0 0 0 3px #e6ede7; }
+.event-timeline li[data-kind='归档'] .event-dot { background: #166534; box-shadow: 0 0 0 3px #dcfce7; }
+.event-timeline li[data-kind='驳回'] .event-dot { background: #b42318; box-shadow: 0 0 0 3px #fee2e2; }
+.event-timeline li[data-kind='重发'] .event-dot, .event-timeline li[data-kind='重新申请'] .event-dot { background: #b45309; box-shadow: 0 0 0 3px #fef3c7; }
+.event-body { min-width: 0; }
+.event-title { margin: 0; font-size: 13px; font-weight: 700; }
+.event-detail { margin: 2px 0; font-size: 12.5px; color: #3f5149; overflow-wrap: anywhere; }
+.event-body time { font-size: 11px; color: var(--muted); }
+
+.confirm-result { background: #f0f7f2; border: 1px solid #bcd6c6; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; }
+.confirm-result p { margin: 4px 0 0; }
+.review-block { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
+.source-list { display: grid; gap: 10px; }
+.source-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #fafbfc; }
+.source-title { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+.source-dl { margin: 0; display: grid; grid-template-columns: 150px 1fr; gap: 3px 10px; font-size: 12.5px; }
+.source-dl dt { color: var(--muted); }
+.source-dl dd { margin: 0; }
+.claim-bar { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.claim-bar select { flex: 1; min-width: 220px; }
+.receipt-review-list { display: grid; gap: 10px; }
+.receipt-review-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #fff; }
+.receipt-review-card[data-status='待归档'] { border-left: 4px solid #d97706; }
+.receipt-review-card[data-status='已归档'] { border-left: 4px solid #166534; }
+.receipt-review-card[data-status='已驳回'] { border-left: 4px solid #b42318; }
+.receipt-review-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.score-change { margin: 4px 0; font-size: 13px; }
+.reason-line { margin: 4px 0 8px; }
+.receipt-review-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.assoc-tag { font-size: 12px; font-weight: 700; color: #166534; background: #dcfce7; border-radius: 999px; padding: 2px 10px; }
+.assoc-tag.pending { color: #92400e; background: #fef3c7; }
+.modal-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.actor-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); min-width: 180px; }
+.confirm-message { margin: 10px 0 0; font-size: 13px; color: #166534; font-weight: 600; }
+@media (max-width: 720px) {
+  .trace-grid { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr 1fr; }
+  .source-dl { grid-template-columns: 1fr; }
+  .source-dl dt { margin-top: 4px; }
+}

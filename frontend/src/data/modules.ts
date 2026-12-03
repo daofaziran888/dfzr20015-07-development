@@ -27,6 +27,18 @@ export const MODULES: ModuleMeta[] = [
     metrics: ["巡检记录总数", "待确认巡检", "已确认巡检"],
   },
   {
+    key: "correction_receipt",
+    name: "巡检更正回执",
+    entity: "更正回执",
+    desc: "现场人员针对已确认巡检发起照片/评分更正申请，核对原巡检登记编号与现场日期；同一编号多次发送只生成一张回执，接手人确认归档后流转给总结报告领用核对。",
+    fields: ["回执编号", "原巡检登记编号", "原现场日期", "原评分快照", "原照片快照", "更正评分", "更正照片", "更正行", "更正原因", "发起人员", "接手人", "申请时间", "归档时间", "关联报告编号", "发送次数", "流转日志", "备注说明"],
+    statuses: ["待归档", "已归档", "已驳回"],
+    actions: ["确认归档", "驳回申请"],
+    hold: null,
+    actionTargets: {"确认归档": "已归档", "驳回申请": "已驳回"},
+    metrics: ["更正回执总数", "待归档补记", "已归档回执"],
+  },
+  {
     key: "pest",
     name: "病虫害记录",
     entity: "虫害记录",
@@ -224,8 +236,24 @@ export const MODULE_BY_KEY: Map<string, ModuleMeta> = new Map(
   MODULES.map((item) => [item.key, item]),
 )
 
+// 巡检更正回执的历史/简写键名都归一到 correction_receipt，
+// 便于不同入口（手机端、通用动作、测试）按各自习惯的键访问同一集合。
+export const MODULE_ALIASES: Record<string, string> = {
+  correction: 'correction_receipt',
+  inspection_correction: 'correction_receipt',
+  inspectionCorrection: 'correction_receipt',
+  correction_receipt: 'correction_receipt',
+  '巡检更正回执': 'correction_receipt',
+  '更正回执': 'correction_receipt',
+}
+
+export function resolveModuleKey(key: string): string {
+  if (MODULE_BY_KEY.has(key)) return key
+  return MODULE_ALIASES[key] ?? key
+}
+
 export function moduleMeta(key: string): ModuleMeta {
-  const meta = MODULE_BY_KEY.get(key)
+  const meta = MODULE_BY_KEY.get(resolveModuleKey(key))
   if (!meta) throw new Error(`没有登记名为 ${key} 的业务模块`)
   return meta
 }

@@ -1,13 +1,21 @@
-import { MODULE_BY_KEY } from '@/data/modules'
+import { MODULE_BY_KEY, resolveModuleKey } from '@/data/modules'
 import { allRows, listRows, resetRows, saveRows } from '@/data/local-store'
 import type { ActionResult, EntryRow, ModuleMeta, OverviewResult, PageResult } from '@/data/types'
 import { domainFor } from '@/domain'
+import {
+  applicationInputFromRowValues,
+  archiveCorrectionReceipt,
+  confirmReportEntry,
+  rejectCorrectionReceipt,
+  submitCorrectionApplication,
+  CORRECTION_MODULE,
+} from '@/api/correction-service'
 
 // 会写进数据的「往回走」动作：命中就把这条记录标成异常态，看板上能一眼看出来。
 const NEGATIVE_ACTIONS = ['撤回', '撤销', '作废', '拒绝', '驳回', '停用', '忽略', '下线', '回滚']
 
 export function moduleMeta(key: string): ModuleMeta {
-  const meta = MODULE_BY_KEY.get(key)
+  const meta = MODULE_BY_KEY.get(resolveModuleKey(key))
   if (!meta) {
     throw new Error(`没有登记名为 ${key} 的业务模块`)
   }
@@ -31,9 +39,13 @@ export function listEntries(key: string, filters: Record<string, string> = {}): 
 
 export function createEntry(key: string, values: Record<string, string>): ActionResult {
   const meta = moduleMeta(key)
-  const missing = domainFor(key).validate(values)
+  const missing = domainFor(meta.key).validate(values)
   if (missing.length) {
     return { ok: false, message: `缺少必填字段：${missing.join('、')}` }
+  }
+  // 巡检更正回执走专用编排：原巡检编号+现场日期核对、同编号幂等、快照与流转日志。
+  if (meta.key === CORRECTION_MODULE) {
+    return submitCorrectionApplication(applicationInputFromRowValues(values))
   }
   const rows = listRows(key)
   const id = Math.max(0, ...rows.map((row) => Number(row.id) || 0)) + 1
@@ -50,15 +62,28 @@ export function createEntry(key: string, values: Record<string, string>): Action
 
 export function runAction(key: string, id: number, action: string): ActionResult {
   const meta = moduleMeta(key)
-  const target = domainFor(key).actionTarget(action)
+  const target = domainFor(meta.key).actionTarget(action)
   if (!target) {
     return { ok: false, message: `${meta.entity}没有登记「${action}」这个动作` }
   }
-  const rows = listRows(key)
+  const rows = listRows(meta.key)
   const index = rows.findIndex((row) => Number(row.id) === id)
   if (index < 0) {
     return { ok: false, message: `没有找到编号为 ${id} 的${meta.entity}` }
   }
+
+  // 巡检更正回执的动作必须走专用状态流转（归档即送达/关联报告，驳回保留同一张回执）。
+  if (meta.key === CORRECTION_MODULE) {
+    if (action === '确认归档') return archiveCorrectionReceipt(id, { handler: '接手人' })
+    if (action === '驳回申请') return rejectCorrectionReceipt(id, { handler: '接手人', reason: '工作台动作驳回' })
+    return { ok: false, message: `更正回执没有登记「${action}」这个动作` }
+  }
+
+  // 总结报告的「生成报告」即报告确认：统一汇总并查看关联的巡检更正回执，绑定一套来源集合。
+  if (meta.key === 'report' && action === '生成报告') {
+    return confirmReportEntry(id, { actor: '报告确认' })
+  }
+
   const hold = meta.hold
   if (hold && action === hold.action) {
     const link = rows[index][hold.match_field]

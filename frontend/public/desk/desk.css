@@ -151,3 +151,72 @@ body main {
   max-width: 620px;
   padding-bottom: max(42px, env(safe-area-inset-bottom));
 }
+
+/* ===== 巡检更正补记（手机端 R4 入口） ===== */
+.correction-mobile h2 {
+  flex: 1;
+}
+.net-pill {
+  font-size: 12px;
+  font-weight: 700;
+  color: #166554;
+  background: #e3f0e9;
+  border: 1px solid #b9d6c6;
+  border-radius: 999px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+.net-pill.offline {
+  color: #92400e;
+  background: #fef3c7;
+  border-color: #f0c08a;
+}
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+  background: #f4f8f5;
+  border-left: 3px solid var(--accent);
+  padding: 8px 12px;
+  border-radius: 0 8px 8px 0;
+}
+.offline-check {
+  display: flex;
+  grid-template-columns: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.offline-check input {
+  width: auto;
+  min-width: 18px;
+  min-height: 18px;
+}
+#correction-status {
+  margin-top: 10px;
+}
+.corr-queue {
+  margin-top: 14px;
+}
+.queue-summary {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 0 0 6px;
+}
+.queue-item {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.queue-item small {
+  display: block;
+}
+.corr-receipts {
+  margin-top: 10px;
+}
+.corr-receipts article p {
+  margin: 2px 0;
+  font-size: 13px;
+}

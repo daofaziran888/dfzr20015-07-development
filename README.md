@@ -44,6 +44,7 @@ npm run build
 | --- | --- | --- | --- |
 | 地块档案 | `plot` | 地块 | 地块编号、种植作物、播种日期 |
 | 田间巡检 | `inspection` | 巡检记录 | 巡检日期、作物阶段、长势评分 |
+| 巡检更正回执 | `correction_receipt` | 更正回执 | 回执编号、原巡检登记编号、原现场日期、原/更正评分、原/更正照片、状态（待归档/已归档/已驳回） |
 | 病虫害记录 | `pest` | 虫害记录 | 发现日期、病虫种类、发生程度 |
 | 植保措施 | `treatment` | 防治记录 | 药剂名称、施药用量、施用日期 |
 | 施肥管理 | `fertilizer` | 施肥记录 | 肥料名称、施肥方式、用量公斤 |
@@ -60,6 +61,59 @@ npm run build
 | 影像相册 | `photo_album` | 照片记录 | 拍摄时间、拍摄地点、影像描述 |
 | 总结报告 | `report` | 巡检报告 | 报告周期、覆盖地块、问题汇总 |
 | 离线缓存 | `offline_cache` | 缓存数据 | 数据模块、缓存时间、数据大小 |
+
+## 巡检更正回执（照片绑错行 / R4 重叠窗口）
+
+巡完稻田发现照片绑在错误行时，现场人员可在手机入口 `/desk/index.html` 的「巡检更正补记」
+区，或工作站 `/correction_receipt` 页面发起更正回执。完整状态流转：
+
+```text
+现场人员发起申请（核对原巡检登记编号 + 该次现场日期）
+        │  同一原巡检编号无论手机发送几遍 → 幂等合并到同一张回执（sendCount 累加）
+        ▼
+待归档（接手人补记待办，listCorrectionTodos / pendingCorrectionCount）
+        │  接手人确认归档（或驳回，驳回后仍在同一张回执上重新申请）
+        ▼
+已归档 → 状态流转送达正在编写总结报告的人
+        │  按「报告已领用的巡检」自动关联到报告（report_source 领用链接）
+        ▼
+总结报告确认前必须逐张查看关联回执（ReportReviewModal / confirmReport）
+        → 确认结果落盘一份「来源集合」：1 份报告 + N 条领用巡检 + 每张原编号唯一 1 张回执
+```
+
+关键不变量与实现位置：
+
+- **编号 + 日期双核对**：`src/domain/correction_receipt.ts` 的 `verifyInspectionReference`
+  与 `src/api/correction-service.ts` 的 `submitCorrectionApplication`；编号不存在、现场日期
+  不一致、原巡检非「已确认」都会拒绝。
+- **同编号只有一张回执**：回执以「原巡检登记编号」为幂等键，重复发送只累加 `sendCount`
+  并追加「重发」流转事件；手机离线队列 `field-patrol:correction-outbox` 经
+  `createPhoneCorrectionChannel().flush()` 投递后同样收敛为一张回执。
+- **旧评分可追溯**：申请时把原巡检的 `长势评分/现场照片` 冻结到回执快照与
+  `report_source` 领用链接；原巡检行永不被更正流程改写，报告中的旧引用始终能追到原始观察。
+- **报告确认查看回执**：`confirmReport` 默认要求关联回执已查看，否则返回
+  `CORRECTION_RECEIPT_NOT_REVIEWED`；界面在 `src/components/ReportReviewModal.vue`
+  中逐张「查看回执 / 我已查看」后才能确认。确认结果（含 `sourceSetId`、巡检编号、
+  回执编号）保存在报告行 `确认结果` 字段，领用者重开报告即可在
+  `getCorrectionsForReport` / `isCorrectionAssociatedWithReport` 中核对关联。
+- **接手人待办**：`listCorrectionTodos()` / `hasPendingCorrections()` 给出待归档数量；
+  归档后待办清零，回执事件时间线保留申请、重发、查看、归档、送达、关联、报告确认全过程。
+
+R4 场景（手机刚确认报告即断网、同时补报评分更正，检查确认结果只对应一套完整来源、
+稍后接手人能确定有无补记待办）由
+`src/__tests__/correction-receipt.test.ts` 中
+`R4 重叠窗口端到端…` 用例完整编排断言，UI 接线由
+`src/__tests__/correction-ui.test.ts` 覆盖。运行：
+
+```bash
+cd frontend
+npm test -- correction-receipt correction-ui   # 仅回执相关（19 个用例）
+npm test                                        # 全量 70 个用例
+```
+
+工作站页面可点「载入 R4 重叠窗口演示」一键构造 `REPO-0004 领用 INSP-0003 + 迟到更正`
+的演示数据；手机页勾选「模拟手机刚确认报告后断开网络」即可把补报送入离线队列，
+再到 `/correction_receipt` 点「同步手机补记队列」（页面打开时也会自动同步）。
 
 ## 约定
 

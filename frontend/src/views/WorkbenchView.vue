@@ -51,6 +51,15 @@
           <td>{{ row.status }}</td>
           <td class="row-actions">
             <button
+              v-if="meta.key === 'report'"
+              class="link review-link"
+              type="button"
+              :data-testid="`report-review-${row.id}`"
+              @click="openReportReview(row)"
+            >
+              核对更正回执
+            </button>
+            <button
               v-for="action in meta.actions"
               :key="action"
               class="link"
@@ -86,6 +95,8 @@
       </form>
     </div>
 
+    <ReportReviewModal :report="reviewReportRow" @close="reviewReportRow = null" @changed="reload" />
+
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
@@ -96,6 +107,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
+import ReportReviewModal from '@/components/ReportReviewModal.vue'
 import {
   createEntry,
   downloadEntries,
@@ -115,6 +127,7 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+const reviewReportRow = ref<EntryRow | null>(null)
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },
@@ -165,8 +178,18 @@ async function submitCreate() {
   }
 }
 
+function openReportReview(row: EntryRow) {
+  errorMessage.value = ''
+  reviewReportRow.value = row
+}
+
 async function runAction(action: string, row: EntryRow) {
   errorMessage.value = ''
+  // 报告确认必须先打开更正回执核对弹窗（查看回执、领用来源、绑定来源集合）。
+  if (meta.key === 'report' && action === '生成报告') {
+    openReportReview(row)
+    return
+  }
   try {
     const result = await applyAction(meta.key, Number(row.id), action)
     if (!result.ok) throw new Error(result.message)
@@ -185,6 +208,10 @@ async function reload() {
     if (current !== requestNumber) return
     rows.value = payload.items
     total.value = payload.total
+    if (reviewReportRow.value) {
+      const fresh = payload.items.find((row) => Number(row.id) === Number(reviewReportRow.value?.id))
+      if (fresh) reviewReportRow.value = fresh
+    }
   } catch (error) {
     if (current === requestNumber) errorMessage.value = error instanceof Error ? error.message : '业务列表读取失败'
   }

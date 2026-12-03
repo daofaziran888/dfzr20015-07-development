@@ -1,8 +1,41 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#166554"><title>田间巡检记录助手</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="stylesheet" href="./desk.css">
-</head><body><main><header><a href="/plot">业务模块</a><h1>田间巡检记录助手</h1><p>用手机记录点位与观察。首次打开后，可在离线状态下继续填写和保存。</p></header>
-<output id="status" aria-live="polite"></output><section>
+</head><body><main><header><a href="/plot">业务模块</a><a href="/correction_receipt" style="margin-right:14px">更正回执工作站</a><h1>田间巡检记录助手</h1><p>用手机记录点位与观察。首次打开后，可在离线状态下继续填写和保存。</p></header>
+<output id="status" aria-live="polite"></output>
+<section class="correction-mobile" data-testid="mobile-correction-section">
+  <div class="controls">
+    <h2>巡检更正补记</h2>
+    <span id="phone-net" class="net-pill" data-testid="phone-net">网络检测中…</span>
+  </div>
+  <p class="hint">巡完稻田发现照片绑在错误行时，在这里对<strong>已确认</strong>巡检发起更正。提交时会核对原巡检的登记编号和该次现场日期；同一编号无论发送几遍，工作站只生成一张回执。</p>
+  <form id="correction-form">
+    <label>原巡检登记编号<input id="corr-reg-no" required maxlength="40" list="inspection-reg-list" autocomplete="off" placeholder="例如 INSP-0003" data-testid="mobile-corr-reg-no" /></label>
+    <datalist id="inspection-reg-list"></datalist>
+    <label>该次现场日期<input id="corr-date" type="date" required data-testid="mobile-corr-date" /></label>
+    <label>更正评分<select id="corr-score" required data-testid="mobile-corr-score">
+      <option value="">请选择更正后的评分</option>
+      <option value="优">优</option>
+      <option value="良">良</option>
+      <option value="一般">一般</option>
+      <option value="差">差</option>
+    </select></label>
+    <label>更正照片文件名<input id="corr-photo" required maxlength="200" autocomplete="off" placeholder="例如 inspect-plota02-row3-20260820.jpg" data-testid="mobile-corr-photo" /></label>
+    <label>或选择照片文件（自动取文件名）<input id="corr-photo-file" type="file" accept="image/*" data-testid="mobile-corr-photo-file" /></label>
+    <label>更正后的正确行 / 位置<input id="corr-row" maxlength="120" autocomplete="off" placeholder="例如 A02地块第3行" /></label>
+    <label>更正原因<textarea id="corr-reason" required maxlength="1000" placeholder="照片原绑错误行、重新绑定与评分复核情况" data-testid="mobile-corr-reason"></textarea></label>
+    <label>现场人员<input id="corr-applicant" required maxlength="40" autocomplete="off" placeholder="例如 李四" data-testid="mobile-corr-applicant" /></label>
+    <label class="offline-check"><input id="corr-offline" type="checkbox" data-testid="mobile-offline-toggle" /> 模拟手机刚确认报告后断开网络（补报进入本机队列）</label>
+    <div class="controls">
+      <button type="submit" data-testid="mobile-corr-submit">发送更正补记</button>
+      <button id="corr-flush" class="secondary" type="button" data-testid="mobile-corr-flush">同步本机队列</button>
+    </div>
+    <output id="correction-status" aria-live="polite"></output>
+  </form>
+  <div class="corr-queue" id="corr-queue" data-testid="mobile-corr-queue"></div>
+  <div id="correction-items" class="corr-receipts" data-testid="mobile-corr-items"></div>
+</section>
+<section>
   <h2>现场观察</h2>
   <form id="form">
     <label
@@ -29,4 +62,4 @@
   </div>
   <div id="items"></div>
 </section>
-</main><script type="module" src="./main.js"></script></body></html>
+</main><script type="module" src="./correction-phone.js"></script><script type="module" src="./main.js"></script></body></html>

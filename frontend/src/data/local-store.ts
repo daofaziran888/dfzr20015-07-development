@@ -1,4 +1,5 @@
 import { SEED_ROWS } from './seed'
+import { resolveModuleKey } from './modules'
 import type { EntryRow } from './types'
 
 // 本地持久化：数据放在 localStorage 里，刷新、关掉再打开都还在。
@@ -6,6 +7,11 @@ const STORAGE_KEY = 'field-patrol:entries'
 
 function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
+}
+
+/** 模块键名归一：巡检更正回执的简写/别名在存储层也指向同一集合。 */
+function canonicalKey(key: string): string {
+  return resolveModuleKey(key)
 }
 
 function readStorage(): Record<string, EntryRow[]> {
@@ -37,11 +43,12 @@ export function allRows(): Record<string, EntryRow[]> {
 }
 
 export function listRows(key: string): EntryRow[] {
-  return allRows()[key] ?? []
+  return allRows()[canonicalKey(key)] ?? []
 }
 
 export function saveRows(key: string, rows: EntryRow[]): void {
-  const next = { ...allRows(), [key]: rows }
+  const canonical = canonicalKey(key)
+  const next = { ...allRows(), [canonical]: rows }
   cache = next
   if (typeof window !== 'undefined' && window.localStorage) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
@@ -49,8 +56,9 @@ export function saveRows(key: string, rows: EntryRow[]): void {
 }
 
 export function resetRows(key: string): EntryRow[] {
-  const rows = clone(SEED_ROWS[key] ?? [])
-  saveRows(key, rows)
+  const canonical = canonicalKey(key)
+  const rows = clone(SEED_ROWS[canonical] ?? [])
+  saveRows(canonical, rows)
   return rows
 }
 
